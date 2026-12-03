@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="fithubz"
+        android:label="FitHubz"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
