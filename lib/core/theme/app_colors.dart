@@ -21,6 +21,9 @@ abstract final class AppColors {
   // Lines
   static const divider = Color(0xFF2A2A30);
 
+  // Feedback
+  static const error = Color(0xFFFF6B6B);
+
   /// The signature FitHubz gradient, used for the start button and highlights.
   static const accentGradient = LinearGradient(
     colors: [accent, accentOrange],
