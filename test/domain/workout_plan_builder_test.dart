@@ -173,7 +173,7 @@ void main() {
 
     test('replaceExerciseAt() updates sets and reps', () {
       final plan = validBuilder()
-          .replaceExerciseAt(0, const RepsTarget(sets: 5, reps: 5, weightKg: 60))
+          .replaceExerciseAt(0, RepsTarget.uniform(sets: 5, reps: 5, weightKg: 60))
           .build();
 
       expect(plan.exercises.first.target.describe(), '5 × 5 @ 60 kg');
@@ -182,14 +182,74 @@ void main() {
 
   group('describe()', () {
     test('shows assisted weight', () {
-      expect(const RepsTarget(sets: 3, reps: 5, weightKg: -20).describe(),
+      expect(RepsTarget.uniform(sets: 3, reps: 5, weightKg: -20).describe(),
           '3 × 5 (−20 kg assist)');
+    });
+
+    test('shows sets with different reps and weights', () {
+      final target = RepsTarget(const [
+        RepsSet(reps: 12, weightKg: 20),
+        RepsSet(reps: 10, weightKg: 22.5),
+        RepsSet(reps: 8, weightKg: 25),
+      ]);
+      expect(target.describe(), '3 sets · 12/10/8 reps · 20–25 kg');
+      expect(TimedTarget(const [30, 45]).describe(), '2 sets · 30 s / 45 s');
     });
 
     test('formats seconds', () {
       expect(formatSeconds(45), '45 s');
       expect(formatSeconds(90), '1:30 min');
       expect(formatSeconds(120), '2 min');
+    });
+  });
+
+  group('per-set editing', () {
+    test('addSet copies the last set, removeSet and updateSet work', () {
+      var target = RepsTarget.uniform(sets: 2, reps: 10, weightKg: 40);
+      target = target.addSet();
+      expect(target.setCount, 3);
+      expect(target.sets.last, const RepsSet(reps: 10, weightKg: 40));
+
+      target = target.updateSet(2, const RepsSet(reps: 6, weightKg: 50)).removeSet(0);
+      expect(target.sets, const [RepsSet(reps: 10, weightKg: 40), RepsSet(reps: 6, weightKg: 50)]);
+    });
+
+    test('a target without sets is invalid', () {
+      expect(
+        () => WorkoutPlanBuilder().addExercise(benchPress, RepsTarget(const [])),
+        throwsValidation('Sets'),
+      );
+    });
+  });
+
+  group('goal defaults', () {
+    test('exercises get values that fit the goal', () {
+      final plan = WorkoutPlanBuilder()
+          .setName('Strength')
+          .setGoal(TrainingGoal.strength)
+          .addExerciseWithGoalDefaults(benchPress)
+          .addExerciseWithGoalDefaults(plank)
+          .addExerciseWithGoalDefaults(run)
+          .build();
+
+      expect(plan.exercises[0].target.describe(), '5 × 5');
+      expect(plan.exercises[0].restSeconds, 180);
+      expect(plan.exercises[1].target.describe(), '3 × 30 s');
+      expect(plan.exercises[2].target.describe(), '20 min');
+    });
+
+    test('a different goal gives different values', () {
+      final plan = WorkoutPlanBuilder()
+          .setName('Endurance')
+          .setGoal(TrainingGoal.endurance)
+          .addExerciseWithGoalDefaults(benchPress)
+          .addExerciseWithGoalDefaults(plank)
+          .addExerciseWithGoalDefaults(tabata)
+          .build();
+
+      expect(plan.exercises[0].target.describe(), '3 × 15');
+      expect(plan.exercises[1].target.describe(), '3 × 1 min');
+      expect(plan.exercises[2].target.describe(), '8 rounds · 1 min on / 30 s off');
     });
   });
 }

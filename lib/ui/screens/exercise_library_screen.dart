@@ -8,13 +8,14 @@ import 'package:fithubz/domain/models/exercise.dart';
 import 'package:fithubz/ui/widgets/custom_exercise_sheet.dart';
 import 'package:fithubz/ui/widgets/empty_state.dart';
 import 'package:fithubz/ui/widgets/exercise_info_sheet.dart';
+import 'package:fithubz/ui/widgets/exercise_thumb.dart';
 import 'package:fithubz/ui/widgets/feedback.dart';
-import 'package:fithubz/ui/widgets/icon_badge.dart';
 
 /// Browse, search and filter all exercises.
 ///
-/// With [pickMode] the screen is used to choose an exercise for a plan:
-/// tapping an exercise closes the screen and returns it.
+/// With [pickMode] the screen is used to choose exercises for a plan:
+/// tapping selects exercises, and the button at the bottom returns them
+/// as a `List<Exercise>`.
 class ExerciseLibraryScreen extends StatefulWidget {
   const ExerciseLibraryScreen({super.key, this.pickMode = false});
 
@@ -29,6 +30,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
   String _query = '';
   ExerciseCategory? _category;
   MuscleGroup? _muscle;
+
+  /// Exercises selected in pick mode, in the order they were tapped.
+  final List<Exercise> _selected = [];
 
   @override
   void initState() {
@@ -49,7 +53,7 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
     final created = await showCustomExerciseSheet(context);
     if (created == null || !mounted) return;
     if (widget.pickMode) {
-      Navigator.pop(context, created);
+      setState(() => _selected.add(created));
     } else {
       showMessage(context, '"${created.name}" added to your library');
     }
@@ -57,7 +61,9 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
 
   void _onTap(Exercise exercise) {
     if (widget.pickMode) {
-      Navigator.pop(context, exercise);
+      setState(() {
+        if (!_selected.remove(exercise)) _selected.add(exercise);
+      });
     } else {
       showExerciseInfo(context, exercise);
     }
@@ -67,7 +73,7 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.pickMode ? 'Choose exercise' : 'Exercise library'),
+        title: Text(widget.pickMode ? 'Add exercises' : 'Exercise library'),
         actions: [
           PopupMenuButton<MuscleGroup>(
             tooltip: 'Filter by muscle group',
@@ -83,11 +89,43 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _createCustom,
-        tooltip: 'Create exercise',
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: widget.pickMode
+          ? null
+          : FloatingActionButton(
+              onPressed: _createCustom,
+              tooltip: 'Create exercise',
+              child: const Icon(Icons.add),
+            ),
+      bottomNavigationBar: widget.pickMode
+          ? SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: Row(
+                  children: [
+                    IconButton.outlined(
+                      tooltip: 'Create exercise',
+                      onPressed: _createCustom,
+                      icon: const Icon(Icons.add),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: _selected.isEmpty
+                            ? null
+                            : () => Navigator.pop(context, List<Exercise>.of(_selected)),
+                        child: Text(
+                          _selected.isEmpty
+                              ? 'Select exercises'
+                              : 'Add ${_selected.length} '
+                                  '${_selected.length == 1 ? 'exercise' : 'exercises'}',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : null,
       body: Column(
         children: [
           Padding(
@@ -157,17 +195,22 @@ class _ExerciseLibraryScreenState extends State<ExerciseLibraryScreen> {
                   itemCount: exercises.length,
                   itemBuilder: (context, index) {
                     final e = exercises[index];
+                    final selected = _selected.contains(e);
                     return ListTile(
                       onTap: () => _onTap(e),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      leading: IconBadge(categoryIcon(e.category), size: 18),
-                      title: Text(e.name),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      leading: ExerciseThumb(category: e.category, size: 48),
+                      title: Text(e.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Text(
                         '${e.category.label} · ${e.primaryMuscle.label}',
                         style: const TextStyle(color: AppColors.textSecondary),
                       ),
                       trailing: widget.pickMode
-                          ? const Icon(Icons.add_circle_outline, color: AppColors.accent)
+                          ? Icon(
+                              selected ? Icons.check_circle : Icons.add_circle_outline,
+                              color: selected ? AppColors.accent : AppColors.textSecondary,
+                            )
                           : e.isCustom
                               ? const Text('Custom',
                                   style: TextStyle(color: AppColors.accent, fontSize: 12))

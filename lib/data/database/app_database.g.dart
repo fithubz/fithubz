@@ -1071,46 +1071,6 @@ class $PlanExercisesTable extends PlanExercises
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   ).withConverter<TrackingType>($PlanExercisesTable.$convertertrackingType);
-  static const VerificationMeta _setsMeta = const VerificationMeta('sets');
-  @override
-  late final GeneratedColumn<int> sets = GeneratedColumn<int>(
-    'sets',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _repsMeta = const VerificationMeta('reps');
-  @override
-  late final GeneratedColumn<int> reps = GeneratedColumn<int>(
-    'reps',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _weightKgMeta = const VerificationMeta(
-    'weightKg',
-  );
-  @override
-  late final GeneratedColumn<double> weightKg = GeneratedColumn<double>(
-    'weight_kg',
-    aliasedName,
-    true,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _secondsMeta = const VerificationMeta(
-    'seconds',
-  );
-  @override
-  late final GeneratedColumn<int> seconds = GeneratedColumn<int>(
-    'seconds',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _minutesMeta = const VerificationMeta(
     'minutes',
   );
@@ -1192,10 +1152,6 @@ class $PlanExercisesTable extends PlanExercises
     exerciseId,
     position,
     trackingType,
-    sets,
-    reps,
-    weightKg,
-    seconds,
     minutes,
     distanceKm,
     rounds,
@@ -1242,30 +1198,6 @@ class $PlanExercisesTable extends PlanExercises
       );
     } else if (isInserting) {
       context.missing(_positionMeta);
-    }
-    if (data.containsKey('sets')) {
-      context.handle(
-        _setsMeta,
-        sets.isAcceptableOrUnknown(data['sets']!, _setsMeta),
-      );
-    }
-    if (data.containsKey('reps')) {
-      context.handle(
-        _repsMeta,
-        reps.isAcceptableOrUnknown(data['reps']!, _repsMeta),
-      );
-    }
-    if (data.containsKey('weight_kg')) {
-      context.handle(
-        _weightKgMeta,
-        weightKg.isAcceptableOrUnknown(data['weight_kg']!, _weightKgMeta),
-      );
-    }
-    if (data.containsKey('seconds')) {
-      context.handle(
-        _secondsMeta,
-        seconds.isAcceptableOrUnknown(data['seconds']!, _secondsMeta),
-      );
     }
     if (data.containsKey('minutes')) {
       context.handle(
@@ -1349,22 +1281,6 @@ class $PlanExercisesTable extends PlanExercises
           data['${effectivePrefix}tracking_type'],
         )!,
       ),
-      sets: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sets'],
-      ),
-      reps: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}reps'],
-      ),
-      weightKg: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}weight_kg'],
-      ),
-      seconds: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}seconds'],
-      ),
       minutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}minutes'],
@@ -1419,10 +1335,6 @@ class PlanExerciseRow extends DataClass implements Insertable<PlanExerciseRow> {
   /// Order inside the plan, starting at 0.
   final int position;
   final TrackingType trackingType;
-  final int? sets;
-  final int? reps;
-  final double? weightKg;
-  final int? seconds;
   final int? minutes;
   final double? distanceKm;
   final int? rounds;
@@ -1438,10 +1350,6 @@ class PlanExerciseRow extends DataClass implements Insertable<PlanExerciseRow> {
     required this.exerciseId,
     required this.position,
     required this.trackingType,
-    this.sets,
-    this.reps,
-    this.weightKg,
-    this.seconds,
     this.minutes,
     this.distanceKm,
     this.rounds,
@@ -1461,18 +1369,6 @@ class PlanExerciseRow extends DataClass implements Insertable<PlanExerciseRow> {
       map['tracking_type'] = Variable<String>(
         $PlanExercisesTable.$convertertrackingType.toSql(trackingType),
       );
-    }
-    if (!nullToAbsent || sets != null) {
-      map['sets'] = Variable<int>(sets);
-    }
-    if (!nullToAbsent || reps != null) {
-      map['reps'] = Variable<int>(reps);
-    }
-    if (!nullToAbsent || weightKg != null) {
-      map['weight_kg'] = Variable<double>(weightKg);
-    }
-    if (!nullToAbsent || seconds != null) {
-      map['seconds'] = Variable<int>(seconds);
     }
     if (!nullToAbsent || minutes != null) {
       map['minutes'] = Variable<int>(minutes);
@@ -1501,14 +1397,6 @@ class PlanExerciseRow extends DataClass implements Insertable<PlanExerciseRow> {
       exerciseId: Value(exerciseId),
       position: Value(position),
       trackingType: Value(trackingType),
-      sets: sets == null && nullToAbsent ? const Value.absent() : Value(sets),
-      reps: reps == null && nullToAbsent ? const Value.absent() : Value(reps),
-      weightKg: weightKg == null && nullToAbsent
-          ? const Value.absent()
-          : Value(weightKg),
-      seconds: seconds == null && nullToAbsent
-          ? const Value.absent()
-          : Value(seconds),
       minutes: minutes == null && nullToAbsent
           ? const Value.absent()
           : Value(minutes),
@@ -1542,10 +1430,6 @@ class PlanExerciseRow extends DataClass implements Insertable<PlanExerciseRow> {
       trackingType: $PlanExercisesTable.$convertertrackingType.fromJson(
         serializer.fromJson<String>(json['trackingType']),
       ),
-      sets: serializer.fromJson<int?>(json['sets']),
-      reps: serializer.fromJson<int?>(json['reps']),
-      weightKg: serializer.fromJson<double?>(json['weightKg']),
-      seconds: serializer.fromJson<int?>(json['seconds']),
       minutes: serializer.fromJson<int?>(json['minutes']),
       distanceKm: serializer.fromJson<double?>(json['distanceKm']),
       rounds: serializer.fromJson<int?>(json['rounds']),
@@ -1568,10 +1452,6 @@ class PlanExerciseRow extends DataClass implements Insertable<PlanExerciseRow> {
       'trackingType': serializer.toJson<String>(
         $PlanExercisesTable.$convertertrackingType.toJson(trackingType),
       ),
-      'sets': serializer.toJson<int?>(sets),
-      'reps': serializer.toJson<int?>(reps),
-      'weightKg': serializer.toJson<double?>(weightKg),
-      'seconds': serializer.toJson<int?>(seconds),
       'minutes': serializer.toJson<int?>(minutes),
       'distanceKm': serializer.toJson<double?>(distanceKm),
       'rounds': serializer.toJson<int?>(rounds),
@@ -1588,10 +1468,6 @@ class PlanExerciseRow extends DataClass implements Insertable<PlanExerciseRow> {
     int? exerciseId,
     int? position,
     TrackingType? trackingType,
-    Value<int?> sets = const Value.absent(),
-    Value<int?> reps = const Value.absent(),
-    Value<double?> weightKg = const Value.absent(),
-    Value<int?> seconds = const Value.absent(),
     Value<int?> minutes = const Value.absent(),
     Value<double?> distanceKm = const Value.absent(),
     Value<int?> rounds = const Value.absent(),
@@ -1605,10 +1481,6 @@ class PlanExerciseRow extends DataClass implements Insertable<PlanExerciseRow> {
     exerciseId: exerciseId ?? this.exerciseId,
     position: position ?? this.position,
     trackingType: trackingType ?? this.trackingType,
-    sets: sets.present ? sets.value : this.sets,
-    reps: reps.present ? reps.value : this.reps,
-    weightKg: weightKg.present ? weightKg.value : this.weightKg,
-    seconds: seconds.present ? seconds.value : this.seconds,
     minutes: minutes.present ? minutes.value : this.minutes,
     distanceKm: distanceKm.present ? distanceKm.value : this.distanceKm,
     rounds: rounds.present ? rounds.value : this.rounds,
@@ -1630,10 +1502,6 @@ class PlanExerciseRow extends DataClass implements Insertable<PlanExerciseRow> {
       trackingType: data.trackingType.present
           ? data.trackingType.value
           : this.trackingType,
-      sets: data.sets.present ? data.sets.value : this.sets,
-      reps: data.reps.present ? data.reps.value : this.reps,
-      weightKg: data.weightKg.present ? data.weightKg.value : this.weightKg,
-      seconds: data.seconds.present ? data.seconds.value : this.seconds,
       minutes: data.minutes.present ? data.minutes.value : this.minutes,
       distanceKm: data.distanceKm.present
           ? data.distanceKm.value
@@ -1660,10 +1528,6 @@ class PlanExerciseRow extends DataClass implements Insertable<PlanExerciseRow> {
           ..write('exerciseId: $exerciseId, ')
           ..write('position: $position, ')
           ..write('trackingType: $trackingType, ')
-          ..write('sets: $sets, ')
-          ..write('reps: $reps, ')
-          ..write('weightKg: $weightKg, ')
-          ..write('seconds: $seconds, ')
           ..write('minutes: $minutes, ')
           ..write('distanceKm: $distanceKm, ')
           ..write('rounds: $rounds, ')
@@ -1682,10 +1546,6 @@ class PlanExerciseRow extends DataClass implements Insertable<PlanExerciseRow> {
     exerciseId,
     position,
     trackingType,
-    sets,
-    reps,
-    weightKg,
-    seconds,
     minutes,
     distanceKm,
     rounds,
@@ -1703,10 +1563,6 @@ class PlanExerciseRow extends DataClass implements Insertable<PlanExerciseRow> {
           other.exerciseId == this.exerciseId &&
           other.position == this.position &&
           other.trackingType == this.trackingType &&
-          other.sets == this.sets &&
-          other.reps == this.reps &&
-          other.weightKg == this.weightKg &&
-          other.seconds == this.seconds &&
           other.minutes == this.minutes &&
           other.distanceKm == this.distanceKm &&
           other.rounds == this.rounds &&
@@ -1722,10 +1578,6 @@ class PlanExercisesCompanion extends UpdateCompanion<PlanExerciseRow> {
   final Value<int> exerciseId;
   final Value<int> position;
   final Value<TrackingType> trackingType;
-  final Value<int?> sets;
-  final Value<int?> reps;
-  final Value<double?> weightKg;
-  final Value<int?> seconds;
   final Value<int?> minutes;
   final Value<double?> distanceKm;
   final Value<int?> rounds;
@@ -1739,10 +1591,6 @@ class PlanExercisesCompanion extends UpdateCompanion<PlanExerciseRow> {
     this.exerciseId = const Value.absent(),
     this.position = const Value.absent(),
     this.trackingType = const Value.absent(),
-    this.sets = const Value.absent(),
-    this.reps = const Value.absent(),
-    this.weightKg = const Value.absent(),
-    this.seconds = const Value.absent(),
     this.minutes = const Value.absent(),
     this.distanceKm = const Value.absent(),
     this.rounds = const Value.absent(),
@@ -1757,10 +1605,6 @@ class PlanExercisesCompanion extends UpdateCompanion<PlanExerciseRow> {
     required int exerciseId,
     required int position,
     required TrackingType trackingType,
-    this.sets = const Value.absent(),
-    this.reps = const Value.absent(),
-    this.weightKg = const Value.absent(),
-    this.seconds = const Value.absent(),
     this.minutes = const Value.absent(),
     this.distanceKm = const Value.absent(),
     this.rounds = const Value.absent(),
@@ -1778,10 +1622,6 @@ class PlanExercisesCompanion extends UpdateCompanion<PlanExerciseRow> {
     Expression<int>? exerciseId,
     Expression<int>? position,
     Expression<String>? trackingType,
-    Expression<int>? sets,
-    Expression<int>? reps,
-    Expression<double>? weightKg,
-    Expression<int>? seconds,
     Expression<int>? minutes,
     Expression<double>? distanceKm,
     Expression<int>? rounds,
@@ -1796,10 +1636,6 @@ class PlanExercisesCompanion extends UpdateCompanion<PlanExerciseRow> {
       if (exerciseId != null) 'exercise_id': exerciseId,
       if (position != null) 'position': position,
       if (trackingType != null) 'tracking_type': trackingType,
-      if (sets != null) 'sets': sets,
-      if (reps != null) 'reps': reps,
-      if (weightKg != null) 'weight_kg': weightKg,
-      if (seconds != null) 'seconds': seconds,
       if (minutes != null) 'minutes': minutes,
       if (distanceKm != null) 'distance_km': distanceKm,
       if (rounds != null) 'rounds': rounds,
@@ -1817,10 +1653,6 @@ class PlanExercisesCompanion extends UpdateCompanion<PlanExerciseRow> {
     Value<int>? exerciseId,
     Value<int>? position,
     Value<TrackingType>? trackingType,
-    Value<int?>? sets,
-    Value<int?>? reps,
-    Value<double?>? weightKg,
-    Value<int?>? seconds,
     Value<int?>? minutes,
     Value<double?>? distanceKm,
     Value<int?>? rounds,
@@ -1835,10 +1667,6 @@ class PlanExercisesCompanion extends UpdateCompanion<PlanExerciseRow> {
       exerciseId: exerciseId ?? this.exerciseId,
       position: position ?? this.position,
       trackingType: trackingType ?? this.trackingType,
-      sets: sets ?? this.sets,
-      reps: reps ?? this.reps,
-      weightKg: weightKg ?? this.weightKg,
-      seconds: seconds ?? this.seconds,
       minutes: minutes ?? this.minutes,
       distanceKm: distanceKm ?? this.distanceKm,
       rounds: rounds ?? this.rounds,
@@ -1868,18 +1696,6 @@ class PlanExercisesCompanion extends UpdateCompanion<PlanExerciseRow> {
       map['tracking_type'] = Variable<String>(
         $PlanExercisesTable.$convertertrackingType.toSql(trackingType.value),
       );
-    }
-    if (sets.present) {
-      map['sets'] = Variable<int>(sets.value);
-    }
-    if (reps.present) {
-      map['reps'] = Variable<int>(reps.value);
-    }
-    if (weightKg.present) {
-      map['weight_kg'] = Variable<double>(weightKg.value);
-    }
-    if (seconds.present) {
-      map['seconds'] = Variable<int>(seconds.value);
     }
     if (minutes.present) {
       map['minutes'] = Variable<int>(minutes.value);
@@ -1913,10 +1729,6 @@ class PlanExercisesCompanion extends UpdateCompanion<PlanExerciseRow> {
           ..write('exerciseId: $exerciseId, ')
           ..write('position: $position, ')
           ..write('trackingType: $trackingType, ')
-          ..write('sets: $sets, ')
-          ..write('reps: $reps, ')
-          ..write('weightKg: $weightKg, ')
-          ..write('seconds: $seconds, ')
           ..write('minutes: $minutes, ')
           ..write('distanceKm: $distanceKm, ')
           ..write('rounds: $rounds, ')
@@ -1929,12 +1741,426 @@ class PlanExercisesCompanion extends UpdateCompanion<PlanExerciseRow> {
   }
 }
 
+class $PlanExerciseSetsTable extends PlanExerciseSets
+    with TableInfo<$PlanExerciseSetsTable, PlanSetRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlanExerciseSetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _planExerciseIdMeta = const VerificationMeta(
+    'planExerciseId',
+  );
+  @override
+  late final GeneratedColumn<int> planExerciseId = GeneratedColumn<int>(
+    'plan_exercise_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES plan_exercises (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _setIndexMeta = const VerificationMeta(
+    'setIndex',
+  );
+  @override
+  late final GeneratedColumn<int> setIndex = GeneratedColumn<int>(
+    'set_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _repsMeta = const VerificationMeta('reps');
+  @override
+  late final GeneratedColumn<int> reps = GeneratedColumn<int>(
+    'reps',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _weightKgMeta = const VerificationMeta(
+    'weightKg',
+  );
+  @override
+  late final GeneratedColumn<double> weightKg = GeneratedColumn<double>(
+    'weight_kg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _secondsMeta = const VerificationMeta(
+    'seconds',
+  );
+  @override
+  late final GeneratedColumn<int> seconds = GeneratedColumn<int>(
+    'seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    planExerciseId,
+    setIndex,
+    reps,
+    weightKg,
+    seconds,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'plan_exercise_sets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlanSetRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('plan_exercise_id')) {
+      context.handle(
+        _planExerciseIdMeta,
+        planExerciseId.isAcceptableOrUnknown(
+          data['plan_exercise_id']!,
+          _planExerciseIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_planExerciseIdMeta);
+    }
+    if (data.containsKey('set_index')) {
+      context.handle(
+        _setIndexMeta,
+        setIndex.isAcceptableOrUnknown(data['set_index']!, _setIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_setIndexMeta);
+    }
+    if (data.containsKey('reps')) {
+      context.handle(
+        _repsMeta,
+        reps.isAcceptableOrUnknown(data['reps']!, _repsMeta),
+      );
+    }
+    if (data.containsKey('weight_kg')) {
+      context.handle(
+        _weightKgMeta,
+        weightKg.isAcceptableOrUnknown(data['weight_kg']!, _weightKgMeta),
+      );
+    }
+    if (data.containsKey('seconds')) {
+      context.handle(
+        _secondsMeta,
+        seconds.isAcceptableOrUnknown(data['seconds']!, _secondsMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PlanSetRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlanSetRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      planExerciseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}plan_exercise_id'],
+      )!,
+      setIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}set_index'],
+      )!,
+      reps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reps'],
+      ),
+      weightKg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}weight_kg'],
+      ),
+      seconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seconds'],
+      ),
+    );
+  }
+
+  @override
+  $PlanExerciseSetsTable createAlias(String alias) {
+    return $PlanExerciseSetsTable(attachedDatabase, alias);
+  }
+}
+
+class PlanSetRow extends DataClass implements Insertable<PlanSetRow> {
+  final int id;
+
+  /// Deleting a plan exercise deletes its sets too.
+  final int planExerciseId;
+
+  /// Order of the set, starting at 0.
+  final int setIndex;
+  final int? reps;
+  final double? weightKg;
+  final int? seconds;
+  const PlanSetRow({
+    required this.id,
+    required this.planExerciseId,
+    required this.setIndex,
+    this.reps,
+    this.weightKg,
+    this.seconds,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['plan_exercise_id'] = Variable<int>(planExerciseId);
+    map['set_index'] = Variable<int>(setIndex);
+    if (!nullToAbsent || reps != null) {
+      map['reps'] = Variable<int>(reps);
+    }
+    if (!nullToAbsent || weightKg != null) {
+      map['weight_kg'] = Variable<double>(weightKg);
+    }
+    if (!nullToAbsent || seconds != null) {
+      map['seconds'] = Variable<int>(seconds);
+    }
+    return map;
+  }
+
+  PlanExerciseSetsCompanion toCompanion(bool nullToAbsent) {
+    return PlanExerciseSetsCompanion(
+      id: Value(id),
+      planExerciseId: Value(planExerciseId),
+      setIndex: Value(setIndex),
+      reps: reps == null && nullToAbsent ? const Value.absent() : Value(reps),
+      weightKg: weightKg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weightKg),
+      seconds: seconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(seconds),
+    );
+  }
+
+  factory PlanSetRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlanSetRow(
+      id: serializer.fromJson<int>(json['id']),
+      planExerciseId: serializer.fromJson<int>(json['planExerciseId']),
+      setIndex: serializer.fromJson<int>(json['setIndex']),
+      reps: serializer.fromJson<int?>(json['reps']),
+      weightKg: serializer.fromJson<double?>(json['weightKg']),
+      seconds: serializer.fromJson<int?>(json['seconds']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'planExerciseId': serializer.toJson<int>(planExerciseId),
+      'setIndex': serializer.toJson<int>(setIndex),
+      'reps': serializer.toJson<int?>(reps),
+      'weightKg': serializer.toJson<double?>(weightKg),
+      'seconds': serializer.toJson<int?>(seconds),
+    };
+  }
+
+  PlanSetRow copyWith({
+    int? id,
+    int? planExerciseId,
+    int? setIndex,
+    Value<int?> reps = const Value.absent(),
+    Value<double?> weightKg = const Value.absent(),
+    Value<int?> seconds = const Value.absent(),
+  }) => PlanSetRow(
+    id: id ?? this.id,
+    planExerciseId: planExerciseId ?? this.planExerciseId,
+    setIndex: setIndex ?? this.setIndex,
+    reps: reps.present ? reps.value : this.reps,
+    weightKg: weightKg.present ? weightKg.value : this.weightKg,
+    seconds: seconds.present ? seconds.value : this.seconds,
+  );
+  PlanSetRow copyWithCompanion(PlanExerciseSetsCompanion data) {
+    return PlanSetRow(
+      id: data.id.present ? data.id.value : this.id,
+      planExerciseId: data.planExerciseId.present
+          ? data.planExerciseId.value
+          : this.planExerciseId,
+      setIndex: data.setIndex.present ? data.setIndex.value : this.setIndex,
+      reps: data.reps.present ? data.reps.value : this.reps,
+      weightKg: data.weightKg.present ? data.weightKg.value : this.weightKg,
+      seconds: data.seconds.present ? data.seconds.value : this.seconds,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanSetRow(')
+          ..write('id: $id, ')
+          ..write('planExerciseId: $planExerciseId, ')
+          ..write('setIndex: $setIndex, ')
+          ..write('reps: $reps, ')
+          ..write('weightKg: $weightKg, ')
+          ..write('seconds: $seconds')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, planExerciseId, setIndex, reps, weightKg, seconds);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlanSetRow &&
+          other.id == this.id &&
+          other.planExerciseId == this.planExerciseId &&
+          other.setIndex == this.setIndex &&
+          other.reps == this.reps &&
+          other.weightKg == this.weightKg &&
+          other.seconds == this.seconds);
+}
+
+class PlanExerciseSetsCompanion extends UpdateCompanion<PlanSetRow> {
+  final Value<int> id;
+  final Value<int> planExerciseId;
+  final Value<int> setIndex;
+  final Value<int?> reps;
+  final Value<double?> weightKg;
+  final Value<int?> seconds;
+  const PlanExerciseSetsCompanion({
+    this.id = const Value.absent(),
+    this.planExerciseId = const Value.absent(),
+    this.setIndex = const Value.absent(),
+    this.reps = const Value.absent(),
+    this.weightKg = const Value.absent(),
+    this.seconds = const Value.absent(),
+  });
+  PlanExerciseSetsCompanion.insert({
+    this.id = const Value.absent(),
+    required int planExerciseId,
+    required int setIndex,
+    this.reps = const Value.absent(),
+    this.weightKg = const Value.absent(),
+    this.seconds = const Value.absent(),
+  }) : planExerciseId = Value(planExerciseId),
+       setIndex = Value(setIndex);
+  static Insertable<PlanSetRow> custom({
+    Expression<int>? id,
+    Expression<int>? planExerciseId,
+    Expression<int>? setIndex,
+    Expression<int>? reps,
+    Expression<double>? weightKg,
+    Expression<int>? seconds,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (planExerciseId != null) 'plan_exercise_id': planExerciseId,
+      if (setIndex != null) 'set_index': setIndex,
+      if (reps != null) 'reps': reps,
+      if (weightKg != null) 'weight_kg': weightKg,
+      if (seconds != null) 'seconds': seconds,
+    });
+  }
+
+  PlanExerciseSetsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? planExerciseId,
+    Value<int>? setIndex,
+    Value<int?>? reps,
+    Value<double?>? weightKg,
+    Value<int?>? seconds,
+  }) {
+    return PlanExerciseSetsCompanion(
+      id: id ?? this.id,
+      planExerciseId: planExerciseId ?? this.planExerciseId,
+      setIndex: setIndex ?? this.setIndex,
+      reps: reps ?? this.reps,
+      weightKg: weightKg ?? this.weightKg,
+      seconds: seconds ?? this.seconds,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (planExerciseId.present) {
+      map['plan_exercise_id'] = Variable<int>(planExerciseId.value);
+    }
+    if (setIndex.present) {
+      map['set_index'] = Variable<int>(setIndex.value);
+    }
+    if (reps.present) {
+      map['reps'] = Variable<int>(reps.value);
+    }
+    if (weightKg.present) {
+      map['weight_kg'] = Variable<double>(weightKg.value);
+    }
+    if (seconds.present) {
+      map['seconds'] = Variable<int>(seconds.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanExerciseSetsCompanion(')
+          ..write('id: $id, ')
+          ..write('planExerciseId: $planExerciseId, ')
+          ..write('setIndex: $setIndex, ')
+          ..write('reps: $reps, ')
+          ..write('weightKg: $weightKg, ')
+          ..write('seconds: $seconds')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ExercisesTable exercises = $ExercisesTable(this);
   late final $WorkoutPlansTable workoutPlans = $WorkoutPlansTable(this);
   late final $PlanExercisesTable planExercises = $PlanExercisesTable(this);
+  late final $PlanExerciseSetsTable planExerciseSets = $PlanExerciseSetsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1943,6 +2169,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     exercises,
     workoutPlans,
     planExercises,
+    planExerciseSets,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1952,6 +2179,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('plan_exercises', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'plan_exercises',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('plan_exercise_sets', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -2669,10 +2903,6 @@ typedef $$PlanExercisesTableCreateCompanionBuilder =
       required int exerciseId,
       required int position,
       required TrackingType trackingType,
-      Value<int?> sets,
-      Value<int?> reps,
-      Value<double?> weightKg,
-      Value<int?> seconds,
       Value<int?> minutes,
       Value<double?> distanceKm,
       Value<int?> rounds,
@@ -2688,10 +2918,6 @@ typedef $$PlanExercisesTableUpdateCompanionBuilder =
       Value<int> exerciseId,
       Value<int> position,
       Value<TrackingType> trackingType,
-      Value<int?> sets,
-      Value<int?> reps,
-      Value<double?> weightKg,
-      Value<int?> seconds,
       Value<int?> minutes,
       Value<double?> distanceKm,
       Value<int?> rounds,
@@ -2743,6 +2969,26 @@ final class $$PlanExercisesTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$PlanExerciseSetsTable, List<PlanSetRow>>
+  _planExerciseSetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.planExerciseSets,
+    aliasName: 'plan_exercises__id__plan_exercise_sets__plan_exercise_id',
+  );
+
+  $$PlanExerciseSetsTableProcessedTableManager get planExerciseSetsRefs {
+    final manager = $$PlanExerciseSetsTableTableManager(
+      $_db,
+      $_db.planExerciseSets,
+    ).filter((f) => f.planExerciseId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _planExerciseSetsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$PlanExercisesTableFilterComposer
@@ -2768,26 +3014,6 @@ class $$PlanExercisesTableFilterComposer
   get trackingType => $composableBuilder(
     column: $table.trackingType,
     builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
-
-  ColumnFilters<int> get sets => $composableBuilder(
-    column: $table.sets,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get reps => $composableBuilder(
-    column: $table.reps,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get weightKg => $composableBuilder(
-    column: $table.weightKg,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get seconds => $composableBuilder(
-    column: $table.seconds,
-    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<int> get minutes => $composableBuilder(
@@ -2870,6 +3096,31 @@ class $$PlanExercisesTableFilterComposer
     );
     return composer;
   }
+
+  Expression<bool> planExerciseSetsRefs(
+    Expression<bool> Function($$PlanExerciseSetsTableFilterComposer f) f,
+  ) {
+    final $$PlanExerciseSetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.planExerciseSets,
+      getReferencedColumn: (t) => t.planExerciseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlanExerciseSetsTableFilterComposer(
+            $db: $db,
+            $table: $db.planExerciseSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PlanExercisesTableOrderingComposer
@@ -2893,26 +3144,6 @@ class $$PlanExercisesTableOrderingComposer
 
   ColumnOrderings<String> get trackingType => $composableBuilder(
     column: $table.trackingType,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get sets => $composableBuilder(
-    column: $table.sets,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get reps => $composableBuilder(
-    column: $table.reps,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get weightKg => $composableBuilder(
-    column: $table.weightKg,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get seconds => $composableBuilder(
-    column: $table.seconds,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3019,18 +3250,6 @@ class $$PlanExercisesTableAnnotationComposer
         builder: (column) => column,
       );
 
-  GeneratedColumn<int> get sets =>
-      $composableBuilder(column: $table.sets, builder: (column) => column);
-
-  GeneratedColumn<int> get reps =>
-      $composableBuilder(column: $table.reps, builder: (column) => column);
-
-  GeneratedColumn<double> get weightKg =>
-      $composableBuilder(column: $table.weightKg, builder: (column) => column);
-
-  GeneratedColumn<int> get seconds =>
-      $composableBuilder(column: $table.seconds, builder: (column) => column);
-
   GeneratedColumn<int> get minutes =>
       $composableBuilder(column: $table.minutes, builder: (column) => column);
 
@@ -3105,6 +3324,31 @@ class $$PlanExercisesTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> planExerciseSetsRefs<T extends Object>(
+    Expression<T> Function($$PlanExerciseSetsTableAnnotationComposer a) f,
+  ) {
+    final $$PlanExerciseSetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.planExerciseSets,
+      getReferencedColumn: (t) => t.planExerciseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlanExerciseSetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.planExerciseSets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PlanExercisesTableTableManager
@@ -3120,7 +3364,11 @@ class $$PlanExercisesTableTableManager
           $$PlanExercisesTableUpdateCompanionBuilder,
           (PlanExerciseRow, $$PlanExercisesTableReferences),
           PlanExerciseRow,
-          PrefetchHooks Function({bool planId, bool exerciseId})
+          PrefetchHooks Function({
+            bool planId,
+            bool exerciseId,
+            bool planExerciseSetsRefs,
+          })
         > {
   $$PlanExercisesTableTableManager(_$AppDatabase db, $PlanExercisesTable table)
     : super(
@@ -3140,10 +3388,6 @@ class $$PlanExercisesTableTableManager
                 Value<int> exerciseId = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<TrackingType> trackingType = const Value.absent(),
-                Value<int?> sets = const Value.absent(),
-                Value<int?> reps = const Value.absent(),
-                Value<double?> weightKg = const Value.absent(),
-                Value<int?> seconds = const Value.absent(),
                 Value<int?> minutes = const Value.absent(),
                 Value<double?> distanceKm = const Value.absent(),
                 Value<int?> rounds = const Value.absent(),
@@ -3157,10 +3401,6 @@ class $$PlanExercisesTableTableManager
                 exerciseId: exerciseId,
                 position: position,
                 trackingType: trackingType,
-                sets: sets,
-                reps: reps,
-                weightKg: weightKg,
-                seconds: seconds,
                 minutes: minutes,
                 distanceKm: distanceKm,
                 rounds: rounds,
@@ -3176,10 +3416,6 @@ class $$PlanExercisesTableTableManager
                 required int exerciseId,
                 required int position,
                 required TrackingType trackingType,
-                Value<int?> sets = const Value.absent(),
-                Value<int?> reps = const Value.absent(),
-                Value<double?> weightKg = const Value.absent(),
-                Value<int?> seconds = const Value.absent(),
                 Value<int?> minutes = const Value.absent(),
                 Value<double?> distanceKm = const Value.absent(),
                 Value<int?> rounds = const Value.absent(),
@@ -3193,10 +3429,6 @@ class $$PlanExercisesTableTableManager
                 exerciseId: exerciseId,
                 position: position,
                 trackingType: trackingType,
-                sets: sets,
-                reps: reps,
-                weightKg: weightKg,
-                seconds: seconds,
                 minutes: minutes,
                 distanceKm: distanceKm,
                 rounds: rounds,
@@ -3213,7 +3445,385 @@ class $$PlanExercisesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({planId = false, exerciseId = false}) {
+          prefetchHooksCallback:
+              ({
+                planId = false,
+                exerciseId = false,
+                planExerciseSetsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (planExerciseSetsRefs) db.planExerciseSets,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (planId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.planId,
+                            referencedTable: $$PlanExercisesTableReferences
+                                ._planIdTable(db),
+                            referencedColumn: $$PlanExercisesTableReferences
+                                ._planIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (exerciseId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.exerciseId,
+                            referencedTable: $$PlanExercisesTableReferences
+                                ._exerciseIdTable(db),
+                            referencedColumn: $$PlanExercisesTableReferences
+                                ._exerciseIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (planExerciseSetsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          PlanExerciseRow,
+                          $PlanExercisesTable,
+                          PlanSetRow,
+                          $PlanExerciseSetsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PlanExercisesTableReferences
+                              ._planExerciseSetsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PlanExercisesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).planExerciseSetsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'plan_exercise_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$PlanExercisesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlanExercisesTable,
+      PlanExerciseRow,
+      $$PlanExercisesTableFilterComposer,
+      $$PlanExercisesTableOrderingComposer,
+      $$PlanExercisesTableAnnotationComposer,
+      $$PlanExercisesTableCreateCompanionBuilder,
+      $$PlanExercisesTableUpdateCompanionBuilder,
+      (PlanExerciseRow, $$PlanExercisesTableReferences),
+      PlanExerciseRow,
+      PrefetchHooks Function({
+        bool planId,
+        bool exerciseId,
+        bool planExerciseSetsRefs,
+      })
+    >;
+typedef $$PlanExerciseSetsTableCreateCompanionBuilder =
+    PlanExerciseSetsCompanion Function({
+      Value<int> id,
+      required int planExerciseId,
+      required int setIndex,
+      Value<int?> reps,
+      Value<double?> weightKg,
+      Value<int?> seconds,
+    });
+typedef $$PlanExerciseSetsTableUpdateCompanionBuilder =
+    PlanExerciseSetsCompanion Function({
+      Value<int> id,
+      Value<int> planExerciseId,
+      Value<int> setIndex,
+      Value<int?> reps,
+      Value<double?> weightKg,
+      Value<int?> seconds,
+    });
+
+final class $$PlanExerciseSetsTableReferences
+    extends BaseReferences<_$AppDatabase, $PlanExerciseSetsTable, PlanSetRow> {
+  $$PlanExerciseSetsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $PlanExercisesTable _planExerciseIdTable(_$AppDatabase db) => db
+      .planExercises
+      .createAlias('plan_exercise_sets__plan_exercise_id__plan_exercises__id');
+
+  $$PlanExercisesTableProcessedTableManager get planExerciseId {
+    final $_column = $_itemColumn<int>('plan_exercise_id')!;
+
+    final manager = $$PlanExercisesTableTableManager(
+      $_db,
+      $_db.planExercises,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_planExerciseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PlanExerciseSetsTableFilterComposer
+    extends Composer<_$AppDatabase, $PlanExerciseSetsTable> {
+  $$PlanExerciseSetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get setIndex => $composableBuilder(
+    column: $table.setIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reps => $composableBuilder(
+    column: $table.reps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get weightKg => $composableBuilder(
+    column: $table.weightKg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seconds => $composableBuilder(
+    column: $table.seconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PlanExercisesTableFilterComposer get planExerciseId {
+    final $$PlanExercisesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.planExerciseId,
+      referencedTable: $db.planExercises,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlanExercisesTableFilterComposer(
+            $db: $db,
+            $table: $db.planExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PlanExerciseSetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlanExerciseSetsTable> {
+  $$PlanExerciseSetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get setIndex => $composableBuilder(
+    column: $table.setIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reps => $composableBuilder(
+    column: $table.reps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get weightKg => $composableBuilder(
+    column: $table.weightKg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seconds => $composableBuilder(
+    column: $table.seconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PlanExercisesTableOrderingComposer get planExerciseId {
+    final $$PlanExercisesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.planExerciseId,
+      referencedTable: $db.planExercises,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlanExercisesTableOrderingComposer(
+            $db: $db,
+            $table: $db.planExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PlanExerciseSetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlanExerciseSetsTable> {
+  $$PlanExerciseSetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get setIndex =>
+      $composableBuilder(column: $table.setIndex, builder: (column) => column);
+
+  GeneratedColumn<int> get reps =>
+      $composableBuilder(column: $table.reps, builder: (column) => column);
+
+  GeneratedColumn<double> get weightKg =>
+      $composableBuilder(column: $table.weightKg, builder: (column) => column);
+
+  GeneratedColumn<int> get seconds =>
+      $composableBuilder(column: $table.seconds, builder: (column) => column);
+
+  $$PlanExercisesTableAnnotationComposer get planExerciseId {
+    final $$PlanExercisesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.planExerciseId,
+      referencedTable: $db.planExercises,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlanExercisesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.planExercises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PlanExerciseSetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlanExerciseSetsTable,
+          PlanSetRow,
+          $$PlanExerciseSetsTableFilterComposer,
+          $$PlanExerciseSetsTableOrderingComposer,
+          $$PlanExerciseSetsTableAnnotationComposer,
+          $$PlanExerciseSetsTableCreateCompanionBuilder,
+          $$PlanExerciseSetsTableUpdateCompanionBuilder,
+          (PlanSetRow, $$PlanExerciseSetsTableReferences),
+          PlanSetRow,
+          PrefetchHooks Function({bool planExerciseId})
+        > {
+  $$PlanExerciseSetsTableTableManager(
+    _$AppDatabase db,
+    $PlanExerciseSetsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlanExerciseSetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlanExerciseSetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlanExerciseSetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> planExerciseId = const Value.absent(),
+                Value<int> setIndex = const Value.absent(),
+                Value<int?> reps = const Value.absent(),
+                Value<double?> weightKg = const Value.absent(),
+                Value<int?> seconds = const Value.absent(),
+              }) => PlanExerciseSetsCompanion(
+                id: id,
+                planExerciseId: planExerciseId,
+                setIndex: setIndex,
+                reps: reps,
+                weightKg: weightKg,
+                seconds: seconds,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int planExerciseId,
+                required int setIndex,
+                Value<int?> reps = const Value.absent(),
+                Value<double?> weightKg = const Value.absent(),
+                Value<int?> seconds = const Value.absent(),
+              }) => PlanExerciseSetsCompanion.insert(
+                id: id,
+                planExerciseId: planExerciseId,
+                setIndex: setIndex,
+                reps: reps,
+                weightKg: weightKg,
+                seconds: seconds,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlanExerciseSetsTable, PlanSetRow>(table),
+                  $$PlanExerciseSetsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({planExerciseId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -3233,25 +3843,14 @@ class $$PlanExercisesTableTableManager
                       dynamic
                     >
                   >(state) {
-                    if (planId) {
+                    if (planExerciseId) {
                       state = state.withJoin(
                         currentTable: table,
-                        currentColumn: table.planId,
-                        referencedTable: $$PlanExercisesTableReferences
-                            ._planIdTable(db),
-                        referencedColumn: $$PlanExercisesTableReferences
-                            ._planIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (exerciseId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.exerciseId,
-                        referencedTable: $$PlanExercisesTableReferences
-                            ._exerciseIdTable(db),
-                        referencedColumn: $$PlanExercisesTableReferences
-                            ._exerciseIdTable(db)
+                        currentColumn: table.planExerciseId,
+                        referencedTable: $$PlanExerciseSetsTableReferences
+                            ._planExerciseIdTable(db),
+                        referencedColumn: $$PlanExerciseSetsTableReferences
+                            ._planExerciseIdTable(db)
                             .id,
                       ) as T;
                     }
@@ -3267,19 +3866,19 @@ class $$PlanExercisesTableTableManager
       );
 }
 
-typedef $$PlanExercisesTableProcessedTableManager =
+typedef $$PlanExerciseSetsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $PlanExercisesTable,
-      PlanExerciseRow,
-      $$PlanExercisesTableFilterComposer,
-      $$PlanExercisesTableOrderingComposer,
-      $$PlanExercisesTableAnnotationComposer,
-      $$PlanExercisesTableCreateCompanionBuilder,
-      $$PlanExercisesTableUpdateCompanionBuilder,
-      (PlanExerciseRow, $$PlanExercisesTableReferences),
-      PlanExerciseRow,
-      PrefetchHooks Function({bool planId, bool exerciseId})
+      $PlanExerciseSetsTable,
+      PlanSetRow,
+      $$PlanExerciseSetsTableFilterComposer,
+      $$PlanExerciseSetsTableOrderingComposer,
+      $$PlanExerciseSetsTableAnnotationComposer,
+      $$PlanExerciseSetsTableCreateCompanionBuilder,
+      $$PlanExerciseSetsTableUpdateCompanionBuilder,
+      (PlanSetRow, $$PlanExerciseSetsTableReferences),
+      PlanSetRow,
+      PrefetchHooks Function({bool planExerciseId})
     >;
 
 class $AppDatabaseManager {
@@ -3291,4 +3890,6 @@ class $AppDatabaseManager {
       $$WorkoutPlansTableTableManager(_db, _db.workoutPlans);
   $$PlanExercisesTableTableManager get planExercises =>
       $$PlanExercisesTableTableManager(_db, _db.planExercises);
+  $$PlanExerciseSetsTableTableManager get planExerciseSets =>
+      $$PlanExerciseSetsTableTableManager(_db, _db.planExerciseSets);
 }

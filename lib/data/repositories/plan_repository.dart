@@ -10,8 +10,9 @@ import 'package:fithubz/domain/validation_exception.dart';
 
 /// Create, read, update and delete training plans (CRUD).
 ///
-/// A plan is stored in two tables: `workout_plans` (name, goal, ...) and
-/// `plan_exercises` (one row per exercise). This class hides that split:
+/// A plan is stored in three tables: `workout_plans` (name, goal, ...),
+/// `plan_exercises` (one row per exercise) and `plan_exercise_sets`
+/// (one row per set). This class hides that split:
 /// it takes and returns complete [WorkoutPlan] objects.
 class PlanRepository {
   PlanRepository(this._db);
@@ -48,6 +49,15 @@ class PlanRepository {
     ])
       ..orderBy([OrderingTerm.asc(_db.planExercises.position)]);
 
+    // Load all sets, grouped by their plan exercise.
+    final setRows = await (_db.select(_db.planExerciseSets)
+          ..orderBy([(t) => OrderingTerm.asc(t.setIndex)]))
+        .get();
+    final setsByEntry = <int, List<PlanSetRow>>{};
+    for (final set in setRows) {
+      setsByEntry.putIfAbsent(set.planExerciseId, () => []).add(set);
+    }
+
     final byPlan = <int, List<PlanExercise>>{};
     for (final row in await query.get()) {
       final entry = row.readTable(_db.planExercises);
@@ -55,7 +65,7 @@ class PlanRepository {
       byPlan.putIfAbsent(entry.planId, () => []).add(
             PlanExercise(
               exercise: exercise,
-              target: _toTarget(entry),
+              target: _toTarget(entry, setsByEntry[entry.id] ?? const []),
               restSeconds: entry.restSeconds,
               notes: entry.notes,
             ),
@@ -106,9 +116,12 @@ class PlanRepository {
       }
 
       for (var i = 0; i < plan.exercises.length; i++) {
-        await _db
-            .into(_db.planExercises)
-            .insert(_toCompanion(id, i, plan.exercises[i]));
+        final entry = plan.exercises[i];
+        final entryId =
+            await _db.into(_db.planExercises).insert(_toCompanion(id, i, entry));
+        for (final set in _toSetCompanions(entryId, entry.target)) {
+          await _db.into(_db.planExerciseSets).insert(set);
+        }
       }
 
       return plan.toBuilder().setId(id).build();
@@ -152,11 +165,12 @@ class PlanRepository {
     return builder.build();
   }
 
-  ExerciseTarget _toTarget(PlanExerciseRow r) => switch (r.trackingType) {
-        TrackingType.reps =>
-          RepsTarget(sets: r.sets ?? 1, reps: r.reps ?? 1, weightKg: r.weightKg),
-        TrackingType.timed =>
-          TimedTarget(sets: r.sets ?? 1, seconds: r.seconds ?? 30),
+  ExerciseTarget _toTarget(PlanExerciseRow r, List<PlanSetRow> sets) =>
+      switch (r.trackingType) {
+        TrackingType.reps => RepsTarget([
+            for (final s in sets) RepsSet(reps: s.reps ?? 1, weightKg: s.weightKg),
+          ]),
+        TrackingType.timed => TimedTarget([for (final s in sets) s.seconds ?? 30]),
         TrackingType.cardio =>
           CardioTarget(minutes: r.minutes ?? 1, distanceKm: r.distanceKm),
         TrackingType.intervals => IntervalTarget(
@@ -179,22 +193,41 @@ class PlanRepository {
       restSeconds: Value(e.restSeconds),
       notes: Value(e.notes),
     );
-    // Fill only the columns of this kind of target.
+    // Cardio and intervals are stored in this row, sets in their own table.
     return switch (e.target) {
-      RepsTarget(:final sets, :final reps, :final weightKg) => base.copyWith(
-          sets: Value(sets), reps: Value(reps), weightKg: Value(weightKg)),
-      TimedTarget(:final sets, :final seconds) =>
-        base.copyWith(sets: Value(sets), seconds: Value(seconds)),
-      CardioTarget(:final minutes, :final distanceKm) => base.copyWith(
-          minutes: Value(minutes), distanceKm: Value(distanceKm)),
+      CardioTarget(:final minutes, :final distanceKm) =>
+        base.copyWith(minutes: Value(minutes), distanceKm: Value(distanceKm)),
       IntervalTarget(:final rounds, :final workSeconds, :final restSeconds) =>
         base.copyWith(
           rounds: Value(rounds),
           workSeconds: Value(workSeconds),
           intervalRestSeconds: Value(restSeconds),
         ),
+      RepsTarget() || TimedTarget() => base,
     };
   }
+
+  List<PlanExerciseSetsCompanion> _toSetCompanions(int entryId, ExerciseTarget target) =>
+      switch (target) {
+        RepsTarget(:final sets) => [
+            for (var i = 0; i < sets.length; i++)
+              PlanExerciseSetsCompanion.insert(
+                planExerciseId: entryId,
+                setIndex: i,
+                reps: Value(sets[i].reps),
+                weightKg: Value(sets[i].weightKg),
+              ),
+          ],
+        TimedTarget(:final secondsPerSet) => [
+            for (var i = 0; i < secondsPerSet.length; i++)
+              PlanExerciseSetsCompanion.insert(
+                planExerciseId: entryId,
+                setIndex: i,
+                seconds: Value(secondsPerSet[i]),
+              ),
+          ],
+        CardioTarget() || IntervalTarget() => const [],
+      };
 
   static String _formatWeekdays(Set<int> weekdays) =>
       (weekdays.toList()..sort()).join(',');

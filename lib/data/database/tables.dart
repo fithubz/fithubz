@@ -41,9 +41,9 @@ class WorkoutPlans extends Table {
 
 /// Link between plans and exercises ("PlanUebung" in the assignment).
 ///
-/// The four kinds of targets (reps, timed, cardio, intervals) are stored in
-/// one table: [trackingType] says which kind it is, and only the columns of
-/// that kind are filled, the others stay NULL.
+/// The kind of target is stored in [trackingType]. Cardio and interval
+/// values are stored here directly; the individual sets of reps and timed
+/// exercises are stored in [PlanExerciseSets].
 @DataClassName('PlanExerciseRow')
 class PlanExercises extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -60,13 +60,6 @@ class PlanExercises extends Table {
 
   TextColumn get trackingType => textEnum<TrackingType>()();
 
-  // reps + timed
-  IntColumn get sets => integer().nullable()();
-  // reps
-  IntColumn get reps => integer().nullable()();
-  RealColumn get weightKg => real().nullable()();
-  // timed
-  IntColumn get seconds => integer().nullable()();
   // cardio
   IntColumn get minutes => integer().nullable()();
   RealColumn get distanceKm => real().nullable()();
@@ -78,4 +71,24 @@ class PlanExercises extends Table {
   /// Rest between sets.
   IntColumn get restSeconds => integer().withDefault(const Constant(90))();
   TextColumn get notes => text().withDefault(const Constant(''))();
+}
+
+/// One set of a plan exercise, e.g. "set 2: 10 reps @ 40 kg" or
+/// "set 1: hold 45 s". Added in schema version 2.
+@DataClassName('PlanSetRow')
+class PlanExerciseSets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Deleting a plan exercise deletes its sets too.
+  IntColumn get planExerciseId =>
+      integer().references(PlanExercises, #id, onDelete: KeyAction.cascade)();
+
+  /// Order of the set, starting at 0.
+  IntColumn get setIndex => integer()();
+
+  // reps exercises
+  IntColumn get reps => integer().nullable()();
+  RealColumn get weightKg => real().nullable()();
+  // timed exercises
+  IntColumn get seconds => integer().nullable()();
 }

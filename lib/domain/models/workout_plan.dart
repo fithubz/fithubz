@@ -1,3 +1,4 @@
+import 'package:fithubz/domain/goal_defaults.dart';
 import 'package:fithubz/domain/models/enums.dart';
 import 'package:fithubz/domain/models/exercise.dart';
 import 'package:fithubz/domain/models/exercise_target.dart';
@@ -171,6 +172,13 @@ class WorkoutPlanBuilder {
     return this;
   }
 
+  /// Adds [exercise] with sets, reps, time and rest that fit the plan's
+  /// goal (see [GoalDefaults]). The user can adjust them afterwards.
+  WorkoutPlanBuilder addExerciseWithGoalDefaults(Exercise exercise) {
+    final defaults = GoalDefaults.forExercise(_goal, exercise);
+    return addExercise(exercise, defaults.target, restSeconds: defaults.restSeconds);
+  }
+
   /// Strength, bodyweight, plyometrics, pilates: sets x reps (+ weight).
   WorkoutPlanBuilder addRepsExercise(
     Exercise exercise, {
@@ -181,7 +189,7 @@ class WorkoutPlanBuilder {
   }) =>
       addExercise(
         exercise,
-        RepsTarget(sets: sets, reps: reps, weightKg: weightKg),
+        RepsTarget.uniform(sets: sets, reps: reps, weightKg: weightKg),
         restSeconds: restSeconds,
       );
 
@@ -194,7 +202,7 @@ class WorkoutPlanBuilder {
   }) =>
       addExercise(
         exercise,
-        TimedTarget(sets: sets, seconds: seconds),
+        TimedTarget.uniform(sets: sets, seconds: seconds),
         restSeconds: restSeconds,
       );
 

@@ -7,8 +7,10 @@ import 'package:fithubz/data/repositories/plan_repository.dart';
 import 'package:fithubz/domain/models/workout_plan.dart';
 import 'package:fithubz/ui/screens/plan_editor_screen.dart';
 import 'package:fithubz/ui/widgets/exercise_info_sheet.dart';
+import 'package:fithubz/ui/widgets/exercise_thumb.dart';
 import 'package:fithubz/ui/widgets/feedback.dart';
 import 'package:fithubz/ui/widgets/icon_badge.dart';
+import 'package:fithubz/ui/widgets/plan_card.dart';
 
 /// Shows one plan with all its exercises.
 ///
@@ -101,106 +103,178 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
 
   Widget _buildPlan(WorkoutPlan plan) {
     final textTheme = Theme.of(context).textTheme;
+    final category = PlanCard.mainCategory(plan);
+    final tint = ExerciseThumb.tintOf(category);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isTemplate ? 'Template' : 'Plan'),
-        actions: _isTemplate
-            ? null
-            : [
-                IconButton(
-                  tooltip: 'Edit',
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: () => _edit(plan),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: 220,
+            backgroundColor: AppColors.background,
+            actions: _isTemplate
+                ? null
+                : [
+                    IconButton(
+                      tooltip: 'Edit',
+                      icon: const Icon(Icons.edit_outlined),
+                      onPressed: () => _edit(plan),
+                    ),
+                    PopupMenuButton<String>(
+                      onSelected: (action) => switch (action) {
+                        'duplicate' => _duplicate(plan),
+                        _ => _delete(plan),
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(value: 'duplicate', child: Text('Duplicate')),
+                        PopupMenuItem(value: 'delete', child: Text('Delete')),
+                      ],
+                    ),
+                  ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [tint.withValues(alpha: 0.35), AppColors.background],
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                  ),
                 ),
-                PopupMenuButton<String>(
-                  onSelected: (action) => switch (action) {
-                    'duplicate' => _duplicate(plan),
-                    _ => _delete(plan),
-                  },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'duplicate', child: Text('Duplicate')),
-                    PopupMenuItem(value: 'delete', child: Text('Delete')),
+                child: Align(
+                  alignment: const Alignment(0.7, 0.2),
+                  child: Icon(categoryIcon(category), size: 140, color: tint.withValues(alpha: 0.5)),
+                ),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
+            sliver: SliverList.list(
+              children: [
+                Text(
+                  (_isTemplate ? 'Template · ${plan.goal.label}' : plan.goal.label).toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.accent,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(plan.name, style: textTheme.headlineMedium),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 6,
+                  children: [
+                    _Fact(Icons.schedule, '${plan.durationMinutes} min'),
+                    _Fact(Icons.format_list_numbered, '${plan.exercises.length} exercises'),
+                    _Fact(Icons.calendar_today_outlined, formatWeekdays(plan.weekdays)),
                   ],
                 ),
-              ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _isTemplate
-            ? () => _addTemplate(plan)
-            : () => showMessage(context, 'Workout mode is coming in the next phase'),
-        icon: Icon(_isTemplate ? Icons.add : Icons.play_arrow_rounded),
-        label: Text(_isTemplate ? 'Add to my plans' : 'Start workout'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-        children: [
-          Row(
-            children: [
-              IconBadge(goalIcon(plan.goal), size: 26),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  plan.name,
-                  style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: _isTemplate
+                      ? () => _addTemplate(plan)
+                      : () => showMessage(context, 'Workout mode is coming in the next phase'),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(_isTemplate ? Icons.add : Icons.play_arrow_rounded),
+                      const SizedBox(width: 8),
+                      Text(_isTemplate ? 'Add to my plans' : 'Start workout'),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _Fact(Icons.flag_outlined, plan.goal.label),
-              _Fact(Icons.schedule, '${plan.durationMinutes} min'),
-              _Fact(Icons.calendar_today_outlined, formatWeekdays(plan.weekdays)),
-            ],
-          ),
-          if (plan.description.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(
-              plan.description,
-              style: textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary, height: 1.5),
-            ),
-          ],
-          const SizedBox(height: 16),
-          Text(
-            'Trains: ${plan.muscleGroups.map((m) => m.label).join(', ')}',
-            style: textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            '${plan.exercises.length} exercises',
-            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          for (var i = 0; i < plan.exercises.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                child: ListTile(
-                  onTap: () => showExerciseInfo(context, plan.exercises[i].exercise),
-                  leading: CircleAvatar(
-                    radius: 16,
-                    backgroundColor: AppColors.surfaceHigh,
-                    child: Text(
-                      '${i + 1}',
-                      style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700),
+                if (plan.description.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Text('About this workout', style: textTheme.titleLarge),
+                  const SizedBox(height: 8),
+                  Text(
+                    plan.description,
+                    style: textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary, height: 1.5),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final muscle in plan.muscleGroups)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: AppColors.divider),
+                        ),
+                        child: Text(muscle.label, style: const TextStyle(fontSize: 13)),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Text('Workout plan', style: textTheme.titleLarge),
+                    const Spacer(),
+                    Text(
+                      '${plan.exercises.length} exercises',
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                for (var i = 0; i < plan.exercises.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => showExerciseInfo(context, plan.exercises[i].exercise),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 26,
+                                child: Text(
+                                  '${i + 1}',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.accent,
+                                  ),
+                                ),
+                              ),
+                              ExerciseThumb(category: plan.exercises[i].exercise.category),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      plan.exercises[i].exercise.name,
+                                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      plan.exercises[i].target.describe(),
+                                      style: const TextStyle(color: AppColors.textSecondary),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                  title: Text(plan.exercises[i].exercise.name),
-                  subtitle: Text(
-                    plan.exercises[i].target.describe() +
-                        (plan.exercises[i].restSeconds > 0
-                            ? ' · rest ${plan.exercises[i].restSeconds} s'
-                            : ''),
-                    style: const TextStyle(color: AppColors.textSecondary),
-                  ),
-                  trailing: const Icon(Icons.info_outline, color: AppColors.textSecondary),
-                ),
-              ),
+              ],
             ),
+          ),
         ],
       ),
     );
@@ -215,20 +289,13 @@ class _Fact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: AppColors.accent),
-          const SizedBox(width: 6),
-          Text(label),
-        ],
-      ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 18, color: AppColors.textSecondary),
+        const SizedBox(width: 6),
+        Text(label, style: const TextStyle(color: AppColors.textSecondary)),
+      ],
     );
   }
 }

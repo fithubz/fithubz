@@ -124,13 +124,13 @@ class _StartIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 36,
-      height: 36,
+      width: 44,
+      height: 44,
       decoration: const BoxDecoration(
-        gradient: AppColors.accentGradient,
+        color: AppColors.accent,
         shape: BoxShape.circle,
       ),
-      child: const Icon(Icons.add, color: Colors.white),
+      child: const Icon(Icons.add, color: AppColors.onAccent, size: 28),
     );
   }
 }
