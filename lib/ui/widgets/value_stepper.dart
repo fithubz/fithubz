@@ -153,7 +153,7 @@ class _RoundButton extends StatelessWidget {
       child: SizedBox(
         width: 36,
         height: 40,
-        child: Icon(icon, size: 18, color: AppColors.accent),
+        child: Icon(icon, size: 18, color: AppColors.accentBright),
       ),
     );
   }

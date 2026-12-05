@@ -66,7 +66,7 @@ void _createVersion1(dynamic rawDb) {
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  test('plans from version 1 survive the update to version 2', () async {
+  test('plans from version 1 survive the update to the newest version', () async {
     final db = AppDatabase(NativeDatabase.memory(setup: _createVersion1));
     addTearDown(db.close);
 
@@ -83,5 +83,10 @@ void main() {
     ]);
     expect(plan.exercises.first.restSeconds, 120);
     expect(await db.select(db.planExerciseSets).get(), hasLength(5));
+
+    // Version 3: the activities table exists and new exercises were added.
+    expect(await db.select(db.activities).get(), isEmpty);
+    final exerciseNames = (await db.select(db.exercises).get()).map((e) => e.name);
+    expect(exerciseNames, containsAll(['Bench Press', 'Volleyball', 'Deadlift']));
   });
 }

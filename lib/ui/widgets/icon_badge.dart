@@ -18,7 +18,7 @@ class IconBadge extends StatelessWidget {
         color: AppColors.accent.withValues(alpha: 0.12),
         shape: BoxShape.circle,
       ),
-      child: Icon(icon, color: AppColors.accent, size: size),
+      child: Icon(icon, color: AppColors.accentBright, size: size),
     );
   }
 }
@@ -34,6 +34,13 @@ IconData categoryIcon(ExerciseCategory category) => switch (category) {
       ExerciseCategory.yoga => Icons.self_improvement,
       ExerciseCategory.pilates => Icons.spa_outlined,
       ExerciseCategory.mobility => Icons.accessibility,
+      ExerciseCategory.ballSports => Icons.sports_soccer,
+      ExerciseCategory.racketSports => Icons.sports_tennis,
+      ExerciseCategory.waterSports => Icons.pool,
+      ExerciseCategory.winterSports => Icons.downhill_skiing,
+      ExerciseCategory.combatSports => Icons.sports_mma,
+      ExerciseCategory.dance => Icons.music_note,
+      ExerciseCategory.outdoor => Icons.terrain,
     };
 
 IconData goalIcon(TrainingGoal goal) => switch (goal) {

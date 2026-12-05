@@ -1,5 +1,6 @@
 import 'package:fithubz/domain/models/enums.dart';
 import 'package:fithubz/domain/models/exercise.dart';
+import 'package:fithubz/domain/sports.dart';
 
 /// Shortcut for a built-in exercise. The tracking type comes from the
 /// category unless [tracking] is given.
@@ -31,8 +32,54 @@ const _yoga = ExerciseCategory.yoga;
 const _pilates = ExerciseCategory.pilates;
 const _mobility = ExerciseCategory.mobility;
 
-/// The built-in exercise library, inserted into the database on first start.
-final List<Exercise> exerciseSeed = [
+/// The built-in exercise library, inserted into the database on first start:
+/// the exercises below plus every sport from the [Sports] catalog.
+final List<Exercise> exerciseSeed = [..._exercises, ..._sportExercises()];
+
+/// Sports become exercises too, so they can be part of a plan
+/// (e.g. "Volleyball 90 min"). Workout types like "HIIT" or "Strength
+/// training" are left out, and sports that already exist as an exercise
+/// (e.g. "Cycling") are skipped.
+List<Exercise> _sportExercises() {
+  final existing = {for (final e in _exercises) e.name.toLowerCase()};
+  return [
+    for (final sport in Sports.all)
+      if (sport.group != SportGroup.strengthFitness &&
+          sport.group != SportGroup.other &&
+          !existing.contains(sport.name.toLowerCase()))
+        Exercise(
+          name: sport.name,
+          category: _categoryOf(sport),
+          trackingType: TrackingType.cardio,
+          primaryMuscle: switch (sport.group) {
+            SportGroup.combatSports || SportGroup.outdoor || SportGroup.mindBody =>
+              MuscleGroup.fullBody,
+            _ => MuscleGroup.cardiovascular,
+          },
+          instructions: sport.metric.hasDistance
+              ? 'Enter the time, and the distance if you like.'
+              : 'Enter the time you spent.',
+        ),
+  ];
+}
+
+ExerciseCategory _categoryOf(Sport sport) {
+  if (sport.key.contains('running')) return ExerciseCategory.running;
+  return switch (sport.group) {
+    SportGroup.cardio => ExerciseCategory.cardio,
+    SportGroup.mindBody => ExerciseCategory.yoga,
+    SportGroup.ballSports => ExerciseCategory.ballSports,
+    SportGroup.racketSports => ExerciseCategory.racketSports,
+    SportGroup.waterSports => ExerciseCategory.waterSports,
+    SportGroup.winterSports => ExerciseCategory.winterSports,
+    SportGroup.combatSports => ExerciseCategory.combatSports,
+    SportGroup.dance => ExerciseCategory.dance,
+    SportGroup.outdoor => ExerciseCategory.outdoor,
+    SportGroup.strengthFitness || SportGroup.other => ExerciseCategory.cardio,
+  };
+}
+
+final List<Exercise> _exercises = [
   // ------------------------------------------------------------- strength
   _e('Bench Press', _strength, MuscleGroup.chest, Equipment.barbell,
       'Lie on the bench, grip slightly wider than shoulders. Lower the bar to mid-chest, then press it back up.'),

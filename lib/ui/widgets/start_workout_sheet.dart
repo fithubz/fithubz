@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:fithubz/core/theme/app_colors.dart';
+import 'package:fithubz/ui/screens/log_activity_screen.dart';
 
 /// Bottom sheet that opens when the "+" button is tapped.
 ///
@@ -17,6 +18,17 @@ class StartWorkoutSheet extends StatelessWidget {
     messenger.showSnackBar(SnackBar(content: Text('$feature is coming soon')));
   }
 
+  void _logActivity(BuildContext context) {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    navigator.pop();
+    navigator
+        .push<Object?>(MaterialPageRoute(builder: (_) => const LogActivityScreen()))
+        .then((saved) {
+      if (saved != null) messenger.showSnackBar(const SnackBar(content: Text('Activity logged')));
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -25,6 +37,12 @@ class StartWorkoutSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            _SheetOption(
+              icon: Icons.add_task,
+              title: 'Log an activity',
+              subtitle: 'Training, a game, a run, any of 100+ sports',
+              onTap: () => _logActivity(context),
+            ),
             _SheetOption(
               icon: Icons.play_arrow_rounded,
               title: 'Start from a plan',
@@ -74,7 +92,7 @@ class _SheetOption extends StatelessWidget {
           color: AppColors.accent.withValues(alpha: 0.12),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: AppColors.accent),
+        child: Icon(icon, color: AppColors.accentBright),
       ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle, style: const TextStyle(color: AppColors.textSecondary)),

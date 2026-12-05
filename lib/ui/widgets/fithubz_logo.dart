@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:fithubz/core/theme/app_colors.dart';
 
-/// The FitHubz logo: a lime dumbbell and the name with a lime "z".
+/// The FitHubz logo: a teal dumbbell and the name with a teal "z".
 class FitHubzLogo extends StatelessWidget {
   const FitHubzLogo({super.key, this.showText = true});
 
@@ -10,7 +10,7 @@ class FitHubzLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const icon = Icon(Icons.fitness_center, size: 28, color: AppColors.accent);
+    const icon = Icon(Icons.fitness_center, size: 28, color: AppColors.accentBright);
     if (!showText) return icon;
 
     return const Row(
@@ -28,7 +28,7 @@ class FitHubzLogo extends StatelessWidget {
             ),
             children: [
               TextSpan(text: 'FitHub'),
-              TextSpan(text: 'z', style: TextStyle(color: AppColors.accent)),
+              TextSpan(text: 'z', style: TextStyle(color: AppColors.accentBright)),
             ],
           ),
         ),

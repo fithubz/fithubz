@@ -7,7 +7,7 @@ import 'package:fithubz/domain/models/workout_plan.dart';
 import 'package:fithubz/ui/widgets/exercise_thumb.dart';
 
 /// A card that shows the most important facts of a plan,
-/// with a lime arrow button like in the design.
+/// with a teal arrow button like in the design.
 class PlanCard extends StatelessWidget {
   const PlanCard({super.key, required this.plan, this.onTap, this.action});
 
@@ -51,7 +51,7 @@ class PlanCard extends StatelessWidget {
                         fontSize: 10,
                         letterSpacing: 1,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.accent,
+                        color: AppColors.accentBright,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -82,7 +82,7 @@ class PlanCard extends StatelessWidget {
   }
 }
 
-/// The small lime circle with an arrow.
+/// The small teal circle with an arrow.
 class ArrowButton extends StatelessWidget {
   const ArrowButton({super.key, this.icon = Icons.arrow_forward, this.onTap});
 

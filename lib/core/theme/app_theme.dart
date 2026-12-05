@@ -94,14 +94,14 @@ abstract final class AppTheme {
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: states.contains(WidgetState.selected)
-                ? AppColors.accent
+                ? AppColors.accentBright
                 : AppColors.textSecondary,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected)
-                ? AppColors.accent
+                ? AppColors.accentBright
                 : AppColors.textSecondary,
           ),
         ),
@@ -111,16 +111,16 @@ abstract final class AppTheme {
       navigationRailTheme: const NavigationRailThemeData(
         backgroundColor: AppColors.surface,
         indicatorColor: Colors.transparent,
-        selectedIconTheme: IconThemeData(color: AppColors.accent),
+        selectedIconTheme: IconThemeData(color: AppColors.accentBright),
         unselectedIconTheme: IconThemeData(color: AppColors.textSecondary),
-        selectedLabelTextStyle: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w600),
+        selectedLabelTextStyle: TextStyle(color: AppColors.accentBright, fontWeight: FontWeight.w600),
         unselectedLabelTextStyle: TextStyle(color: AppColors.textSecondary),
       ),
 
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: AppColors.surfaceHigh,
         contentTextStyle: TextStyle(color: AppColors.textPrimary),
-        actionTextColor: AppColors.accent,
+        actionTextColor: AppColors.accentBright,
         behavior: SnackBarBehavior.floating,
       ),
 
@@ -137,10 +137,14 @@ abstract final class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.accent),
+          borderSide: const BorderSide(color: AppColors.accentBright),
         ),
         labelStyle: const TextStyle(color: AppColors.textSecondary),
         hintStyle: const TextStyle(color: AppColors.textSecondary),
+      ),
+
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: AppColors.accentBright),
       ),
 
       floatingActionButtonTheme: const FloatingActionButtonThemeData(

@@ -12,7 +12,9 @@ part 'app_database.g.dart';
 ///
 /// The file is stored in the app's private folder on the phone, or in the
 /// user's app data folder on Windows, and survives restarts.
-@DriftDatabase(tables: [Exercises, WorkoutPlans, PlanExercises, PlanExerciseSets])
+@DriftDatabase(
+  tables: [Exercises, WorkoutPlans, PlanExercises, PlanExerciseSets, Activities],
+)
 class AppDatabase extends _$AppDatabase {
   /// Opens the real database file. Tests pass an in-memory database instead.
   AppDatabase([QueryExecutor? executor])
@@ -21,8 +23,9 @@ class AppDatabase extends _$AppDatabase {
   /// Version history:
   /// 1 - exercises, plans, plan exercises (sets x reps in one row)
   /// 2 - every set is its own row in plan_exercise_sets
+  /// 3 - activities (history) and sports in the exercise library
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -33,6 +36,9 @@ class AppDatabase extends _$AppDatabase {
         onUpgrade: (m, from, to) async {
           await customStatement('PRAGMA foreign_keys = OFF');
           if (from < 2) await _migrateToV2(m);
+          if (from < 3) await m.createTable(activities);
+          // New built-in exercises (e.g. sports) are added on every update.
+          await _insertMissingExercises();
         },
         beforeOpen: (details) async {
           // SQLite ignores foreign keys unless they are switched on.
@@ -45,6 +51,32 @@ class AppDatabase extends _$AppDatabase {
     await batch((b) {
       b.insertAll(exercises, [
         for (final e in exerciseSeed)
+          ExercisesCompanion.insert(
+            name: e.name,
+            category: e.category,
+            trackingType: e.trackingType,
+            primaryMuscle: e.primaryMuscle,
+            equipment: e.equipment,
+            instructions: Value(e.instructions),
+          ),
+      ]);
+    });
+  }
+
+  /// Adds built-in exercises that are not in the database yet, e.g. after
+  /// an update added new ones. Existing exercises are not touched.
+  Future<void> _insertMissingExercises() async {
+    final existing = {
+      for (final row in await select(exercises).get()) row.name.toLowerCase(),
+    };
+    final missing = [
+      for (final e in exerciseSeed)
+        if (!existing.contains(e.name.toLowerCase())) e,
+    ];
+    if (missing.isEmpty) return;
+    await batch((b) {
+      b.insertAll(exercises, [
+        for (final e in missing)
           ExercisesCompanion.insert(
             name: e.name,
             category: e.category,

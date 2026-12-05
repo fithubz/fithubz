@@ -158,7 +158,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                     fontSize: 12,
                     letterSpacing: 1.2,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.accent,
+                    color: AppColors.accentBright,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -243,7 +243,7 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                                   style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.accent,
+                                    color: AppColors.accentBright,
                                   ),
                                 ),
                               ),
@@ -262,6 +262,16 @@ class _PlanDetailScreenState extends State<PlanDetailScreen> {
                                       plan.exercises[i].target.describe(),
                                       style: const TextStyle(color: AppColors.textSecondary),
                                     ),
+                                    if (plan.exercises[i].notes.isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        plan.exercises[i].notes,
+                                        style: const TextStyle(
+                                          fontStyle: FontStyle.italic,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ),

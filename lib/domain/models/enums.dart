@@ -14,7 +14,16 @@ enum ExerciseCategory {
   hiit('HIIT', TrackingType.intervals),
   yoga('Yoga', TrackingType.timed),
   pilates('Pilates', TrackingType.reps),
-  mobility('Mobility & Stretching', TrackingType.timed);
+  mobility('Mobility & Stretching', TrackingType.timed),
+
+  // Sports (from the sports catalog), measured by time and distance.
+  ballSports('Ball sports', TrackingType.cardio),
+  racketSports('Racket sports', TrackingType.cardio),
+  waterSports('Water sports', TrackingType.cardio),
+  winterSports('Winter sports', TrackingType.cardio),
+  combatSports('Combat sports', TrackingType.cardio),
+  dance('Dance', TrackingType.cardio),
+  outdoor('Outdoor', TrackingType.cardio);
 
   const ExerciseCategory(this.label, this.defaultTracking);
 

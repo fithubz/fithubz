@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:fithubz/core/theme/app_theme.dart';
 import 'package:fithubz/data/database/app_database.dart';
+import 'package:fithubz/data/repositories/activity_repository.dart';
 import 'package:fithubz/data/repositories/exercise_repository.dart';
 import 'package:fithubz/data/repositories/plan_repository.dart';
 import 'package:fithubz/ui/shell/app_shell.dart';
@@ -32,6 +33,9 @@ class FitHubzApp extends StatelessWidget {
         ),
         ProxyProvider<AppDatabase, PlanRepository>(
           update: (_, db, _) => PlanRepository(db),
+        ),
+        ProxyProvider<AppDatabase, ActivityRepository>(
+          update: (_, db, _) => ActivityRepository(db),
         ),
       ],
       child: MaterialApp(

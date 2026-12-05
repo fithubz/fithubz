@@ -31,7 +31,7 @@ class EmptyState extends StatelessWidget {
                 color: AppColors.accent.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.accent, size: 28),
+              child: Icon(icon, color: AppColors.accentBright, size: 28),
             ),
             const SizedBox(height: 16),
             Text(

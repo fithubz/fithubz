@@ -131,6 +131,40 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     _update(() => _builder.replaceExerciseAt(index, target, restSeconds: restSeconds));
   }
 
+  Future<void> _editNote(int index) async {
+    final entry = _builder.exercises[index];
+    final controller = TextEditingController(text: entry.notes);
+    final note = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Note for ${entry.exercise.name}'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLines: 4,
+          minLines: 2,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            hintText: 'e.g. "Seat height 4", "Left knee – go lighter"',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (note == null || !mounted) return;
+    _update(() => _builder.replaceExerciseAt(index, entry.target, notes: note));
+  }
+
   void _remove(int index) {
     _update(() {
       _builder.removeExerciseAt(index);
@@ -251,6 +285,7 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
             onChanged: (target, {int? restSeconds}) =>
                 _replace(index, target, restSeconds: restSeconds),
             onRemove: () => _remove(index),
+            onEditNote: () => _editNote(index),
           ),
         ),
       ),
@@ -387,6 +422,7 @@ class _ExerciseEditorCard extends StatelessWidget {
     required this.onToggle,
     required this.onChanged,
     required this.onRemove,
+    required this.onEditNote,
   });
 
   final int index;
@@ -395,6 +431,7 @@ class _ExerciseEditorCard extends StatelessWidget {
   final VoidCallback onToggle;
   final _TargetChanged onChanged;
   final VoidCallback onRemove;
+  final VoidCallback onEditNote;
 
   @override
   Widget build(BuildContext context) {
@@ -441,6 +478,12 @@ class _ExerciseEditorCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (entry.notes.isNotEmpty && !expanded)
+                    const Padding(
+                      padding: EdgeInsets.only(right: 4),
+                      child: Icon(Icons.sticky_note_2_outlined,
+                          size: 18, color: AppColors.textSecondary),
+                    ),
                   Icon(
                     expanded ? Icons.expand_less : Icons.expand_more,
                     color: AppColors.textSecondary,
@@ -458,14 +501,47 @@ class _ExerciseEditorCard extends StatelessWidget {
                   const Divider(height: 1),
                   const SizedBox(height: 12),
                   ..._details(),
-                  const SizedBox(height: 4),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton.icon(
-                      onPressed: onRemove,
-                      icon: const Icon(Icons.delete_outline, color: AppColors.error),
-                      label: const Text('Remove', style: TextStyle(color: AppColors.error)),
+                  if (entry.notes.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    InkWell(
+                      onTap: onEditNote,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceHigh,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.sticky_note_2_outlined,
+                                size: 18, color: AppColors.accentBright),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(entry.notes,
+                                  style: const TextStyle(fontStyle: FontStyle.italic)),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
+                  ],
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      TextButton.icon(
+                        onPressed: onEditNote,
+                        icon: const Icon(Icons.edit_note, size: 20),
+                        label: Text(entry.notes.isEmpty ? 'Add note' : 'Edit note'),
+                      ),
+                      const Spacer(),
+                      TextButton.icon(
+                        onPressed: onRemove,
+                        icon: const Icon(Icons.delete_outline, color: AppColors.error),
+                        label: const Text('Remove', style: TextStyle(color: AppColors.error)),
+                      ),
+                    ],
                   ),
                 ],
               ),

@@ -92,3 +92,24 @@ class PlanExerciseSets extends Table {
   // timed exercises
   IntColumn get seconds => integer().nullable()();
 }
+
+/// Logged activities (history). Added in schema version 3.
+@DataClassName('ActivityRow')
+class Activities extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Key from the sports catalog, e.g. 'volleyball'.
+  TextColumn get sportKey => text()();
+  TextColumn get title => text().nullable()();
+  DateTimeColumn get startedAt => dateTime()();
+  IntColumn get durationMinutes => integer()();
+  RealColumn get distanceKm => real().nullable()();
+  IntColumn get floors => integer().nullable()();
+  IntColumn get calories => integer().nullable()();
+  TextColumn get notes => text().withDefault(const Constant(''))();
+
+  /// If the plan is deleted, the activity stays, just without the link.
+  IntColumn get planId => integer()
+      .nullable()
+      .references(WorkoutPlans, #id, onDelete: KeyAction.setNull)();
+}

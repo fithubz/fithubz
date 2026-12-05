@@ -6,6 +6,7 @@ import 'package:fithubz/core/utils/weekdays.dart';
 import 'package:fithubz/data/repositories/plan_repository.dart';
 import 'package:fithubz/domain/models/workout_plan.dart';
 import 'package:fithubz/ui/screens/exercise_library_screen.dart';
+import 'package:fithubz/ui/screens/log_activity_screen.dart';
 import 'package:fithubz/ui/screens/plan_detail_screen.dart';
 import 'package:fithubz/ui/screens/plan_editor_screen.dart';
 import 'package:fithubz/ui/widgets/empty_state.dart';
@@ -84,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _QuickActions(
                 onNewPlan: () => _push(const PlanEditorScreen()),
                 onLibrary: () => _push(const ExerciseLibraryScreen()),
-                onRun: () => showMessage(context, 'GPS running is coming soon'),
+                onLog: () => _push(const LogActivityScreen()),
                 onNutrition: () => showMessage(context, 'Nutrition is coming soon'),
               ),
               const SizedBox(height: 24),
@@ -150,7 +151,7 @@ class _Hero extends StatelessWidget {
             child: Icon(
               Icons.fitness_center,
               size: 120,
-              color: AppColors.accent.withValues(alpha: 0.08),
+              color: AppColors.accentBright.withValues(alpha: 0.08),
             ),
           ),
           Column(
@@ -168,7 +169,7 @@ class _Hero extends StatelessWidget {
               const SizedBox(height: 10),
               const Text('Push.', style: big),
               const Text('Pull.', style: big),
-              Text('Commit.', style: big.copyWith(color: AppColors.accent)),
+              Text('Commit.', style: big.copyWith(color: AppColors.accentBright)),
               const SizedBox(height: 10),
               const Text(
                 'The only place you actually push, pull, and commit.',
@@ -198,13 +199,13 @@ class _QuickActions extends StatelessWidget {
   const _QuickActions({
     required this.onNewPlan,
     required this.onLibrary,
-    required this.onRun,
+    required this.onLog,
     required this.onNutrition,
   });
 
   final VoidCallback onNewPlan;
   final VoidCallback onLibrary;
-  final VoidCallback onRun;
+  final VoidCallback onLog;
   final VoidCallback onNutrition;
 
   @override
@@ -216,7 +217,7 @@ class _QuickActions extends StatelessWidget {
           children: [
             _QuickAction(icon: Icons.add_box_outlined, label: 'New plan', onTap: onNewPlan),
             _QuickAction(icon: Icons.menu_book_outlined, label: 'Exercises', onTap: onLibrary),
-            _QuickAction(icon: Icons.directions_run, label: 'Run', onTap: onRun),
+            _QuickAction(icon: Icons.add_task, label: 'Log activity', onTap: onLog),
             _QuickAction(icon: Icons.restaurant_outlined, label: 'Nutrition', onTap: onNutrition),
           ],
         ),
@@ -247,10 +248,10 @@ class _QuickAction extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.accent.withValues(alpha: 0.5)),
-                  color: AppColors.accent.withValues(alpha: 0.06),
+                  border: Border.all(color: AppColors.accent.withValues(alpha: 0.7)),
+                  color: AppColors.accent.withValues(alpha: 0.12),
                 ),
-                child: Icon(icon, color: AppColors.accent),
+                child: Icon(icon, color: AppColors.accentBright),
               ),
               const SizedBox(height: 8),
               Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),

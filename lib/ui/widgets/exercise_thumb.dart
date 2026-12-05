@@ -15,7 +15,7 @@ class ExerciseThumb extends StatelessWidget {
   final double size;
 
   static Color tintOf(ExerciseCategory category) => switch (category) {
-        ExerciseCategory.strength => AppColors.accent,
+        ExerciseCategory.strength => AppColors.accentBright,
         ExerciseCategory.bodyweight => const Color(0xFF7CE0C3),
         ExerciseCategory.plyometrics => const Color(0xFFFFC857),
         ExerciseCategory.isometric => const Color(0xFF8AB4FF),
@@ -25,6 +25,13 @@ class ExerciseThumb extends StatelessWidget {
         ExerciseCategory.yoga => const Color(0xFFC3A6FF),
         ExerciseCategory.pilates => const Color(0xFFF4A6D7),
         ExerciseCategory.mobility => const Color(0xFF6FD6FF),
+        ExerciseCategory.ballSports => const Color(0xFFFFD166),
+        ExerciseCategory.racketSports => const Color(0xFFB8E986),
+        ExerciseCategory.waterSports => const Color(0xFF4FC3F7),
+        ExerciseCategory.winterSports => const Color(0xFFB3E5FC),
+        ExerciseCategory.combatSports => const Color(0xFFFF8A80),
+        ExerciseCategory.dance => const Color(0xFFE1A6FF),
+        ExerciseCategory.outdoor => const Color(0xFF9CCC65),
       };
 
   @override
